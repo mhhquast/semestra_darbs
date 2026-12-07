@@ -3,6 +3,7 @@ from pyzbar.pyzbar import decode
 import os
 import pandas as pd
 import numpy as np
+from fpdf import FPDF
 
 
 
@@ -65,6 +66,18 @@ for i in apliecibasnr:
             vards_uzvards.append([vards, uzvards])
 	
 print(vards_uzvards)		
+
+
+
+for faila_nosaukums in vards_uzvards:
+    
+    
+    faila_nos1= "".join(faila_nosaukums)#tagad komata vieta vards un uzvards tiek savienots ar space
+    pdf= FPDF()
+    pdf.add_page()
+    pdf.output(faila_nos1+ ".pdf")
+
+
 
 
 
