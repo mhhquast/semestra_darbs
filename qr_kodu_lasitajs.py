@@ -5,7 +5,7 @@ import pandas as pd
 import numpy as np
 from fpdf import FPDF
 import pytesseract
-from qr_kodu_un_pdf_failu_generacija import lasa_excel_failu
+from qr_kodu_un_pdf_faila_generacija import lasa_excel_failu
 from PIL import Image
 
 

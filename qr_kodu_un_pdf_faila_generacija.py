@@ -33,21 +33,19 @@ def lasa_excel_failu(): # ar šo funkciju python lasa excel failu un excel faila
     return studenti
 
 def izveido_qr_kodu(students): # šī funkcija izveido qr kodu ar katra studenta apliecības numuru un saglabā tos mapē qr kodi (attēli) kā png failus
-    qr = qrcode.QRCode(     # mainīgais izveidojas katru reizi, kad tiek izsaukta šī funkcija, jo citādāk katrā nakamajā qr kodā būs iepriekšaju studentu apliec. numuri
-    version=1, # ja version=1, tad qr kods ir 21x21 matrica 
-    error_correction=qrcode.constants.ERROR_CORRECT_L, # Nosaka QR koda kļūdu labošanas līmeni: _L -> 7% no datiem var tikt atjaunoti
-    box_size=10, #Katra kvadrāta izmērs piksēļos
-    border=4) # qr koda apkārtējās apmales biezums
-    students_id = students.apliecības_numurs # no objekta, ko devam funkcijai (iekavās) ņemam lauka apliecības numura vērtību, kas saglabājas mainīgajā students_id
-    qr.add_data(students_id) # studenta apliecības numurs tiek ievietots qr kodā 
+    qr = qrcode.QRCode(        # mainīgais izveidojas katru reizi, kad tiek izsaukta šī funkcija, jo citādāk katrā nakamajā qr kodā būs iepriekšaju studentu apliec. numuri
+    version = 1, # ja version=1, tad qr kods ir 21x21 matrica 
+    error_correction = qrcode.constants.ERROR_CORRECT_L, # Nosaka QR koda kļūdu labošanas līmeni: _L -> 7% no datiem var tikt atjaunoti
+    box_size = 10, #Katra kvadrāta izmērs piksēļos
+    border = 4) # qr koda apkārtējās apmales biezums
+    qr.add_data(students.apliecības_numurs) # studenta apliecības numurs tiek ievietots qr kodā 
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
-    gatavs_qr_kods = f"qr_{students_id}.png"
+    gatavs_qr_kods = f"qr_{students.apliecības_numurs}.png"
     img.save(f"qr kodi (attēli)/{gatavs_qr_kods}") #gatavs qr kods saglabājās kā png fails mapē qr kodi (attēli)
     return gatavs_qr_kods
 
 def izveido_lapas_ar_noformējumu_pdf_failā(pdf, qr_kods_attēls): #šī funkcija veido lappuses noformējumu un ievieto tajā qr koda attēlu
-    
     pdf.setFont("DejaVu", 18)
     pdf.drawCentredString(105 * mm, 275 * mm, "Ieskaites darbs")
 
@@ -63,14 +61,14 @@ def izveido_lapas_ar_noformējumu_pdf_failā(pdf, qr_kods_attēls): #šī funkci
 
     pdf.showPage() # aizver lapu un sāk nakāmo lapu pdf failā
 
-def izveido_dokumentu():
-    pdf = canvas.Canvas("dokuments ar qr kodiem.pdf", pagesize=A4)
-    studentu_saraksts = lasa_excel_failu() # izsaucam funkciju, kura atgriež sarakstu ar studentiem un viņu datiem, pa kuru iterē zemāk uzrakstīts for cikls
-    os.makedirs("qr kodi (attēli)", exist_ok=True) #izveidojas mape, kurā saglabājās izveidoties qr kodi
+def izveido_dokumentu(): #šī funkcija izveido pdf failu, kur uz katras lapas it atsevišķa studenta qr kods
+    pdf = canvas.Canvas("dokuments ar qr kodiem.pdf", pagesize=A4) #izveidojas pats dokuments ar A4 formata lapam 
+    studentu_saraksts = lasa_excel_failu() # izsaucas funkcija, kura atgriež sarakstu ar studentiem un viņu datiem, pa kuru iterē zemāk uzrakstīts for cikls
+    os.makedirs("qr kodi (attēli)", exist_ok=True) #izveidojas mape, kurā saglabājās izveidotie qr kodi. Ar parametru exist_ok=True programma neizdos kļūdu, ja mape jau eksistē
 
-    for atsevišķs_students in studentu_saraksts:
-        qr_attēls = izveido_qr_kodu(atsevišķs_students)
-        izveido_lapas_ar_noformējumu_pdf_failā(pdf, qr_attēls)
+    for atsevišķs_students in studentu_saraksts: # šis cikls izveido qr kodu un dokumenta lapu katram studentam no studentu saraksta, ko atgriež funkcija lasa_excel_failu()
+        qr_kods_attēls = izveido_qr_kodu(atsevišķs_students)
+        izveido_lapas_ar_noformējumu_pdf_failā(pdf, qr_kods_attēls)
 
     pdf.save()
 
