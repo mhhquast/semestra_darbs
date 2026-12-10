@@ -58,7 +58,7 @@ for i in apliecibasnr:
           uzvards= students.uzvārds
           vards_uzvards.append([vards, uzvards])
           break
-        else:                                 #tiek veikta pārbaude lai excel failā satur noskenētos qr koda apiecības nummurus
+    else:                                 #tiek veikta pārbaude lai excel failā satur noskenētos qr koda apiecības nummurus
             print("studenta vārds un uzvārds nav atrasts:", i)
             vards_uzvards.append(None)
 print(vards_uzvards)		
