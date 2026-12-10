@@ -7,23 +7,20 @@ from fpdf import FPDF
 import pytesseract
 from qr_kodu_un_pdf_failu_generacija import lasa_excel_failu
 from PIL import Image
-
-
 from pathlib import Path
-#directory = Path(__file__).parent / "qr kodi (attēli)"
-#directory = "semestra_darbs"  #tiek definēta mape kur atrodas visi iepriekš uztaisītie qr kodi
 
-directory = os.path.join(os.path.dirname(__file__), "noskenētas_lapas")
+
+directory = os.path.join(os.path.dirname(__file__), "noskenētas_lapas")   #tiek definēta viena direktorija kur meklēt noskenētās lapas
 
 detector = cv2.QRCodeDetector()   #izveido objektu kas detektē qr kodus caur cv2 pakotni
 
 
-apliecibasnr = []
+apliecibasnr = []  #izveidoti saraksti kur saglabāt noskenēto lapu apliecības nr un pašus attēlus, lai vēlāk izmantotu vārda un uzvārda atrašanā un pdf failu izveidošanā
 visi_atteli = []
 
-for root, dirs, files in os.walk(directory):
+for root, dirs, files in os.walk(directory):      #os.walk(directory) automatiski iziet definētajam directory cauri un tā apašmapēm, kur atrodas noskenētās lapas
     for filename in files:
-        if filename.lower().endswith((".png", ".jpg", ".jpeg")):
+        if filename.lower().endswith((".png", ".jpg", ".jpeg")):   #pārbauda vai mapē ir png, jpg vai jpeg faili
 
             filepath = os.path.join(root, filename)   #saglabā faila nosaukumu un vietu kur fails atrodas kā vienu mainīgo
 
@@ -36,53 +33,17 @@ for root, dirs, files in os.walk(directory):
                 continue
 
          
-            data, points, straight_qrcode = detector.detectAndDecode(qrkodu)   #izmanto iebuveto cv2 qr koda detektešan
+            data, points, straight_qrcode = detector.detectAndDecode(qrkodu)   #izmanto iebuveto cv2 qr koda detektešanai
 
-            if data:
+            if data:                        #ja cv2 spēj nolasīt no qr koda informāciju, tad šī informācija un pats attēls tiek pievienots apliecibasnr un visi_atteli sarakstos
                 apliecibasnr.append(data)
+                visi_atteli.append(qrkodu)
+                
+
             else:
                 print("QR kods nav atrasts")
+                continue
 
-       
-            visi_atteli.append(qrkodu)
-
-
-        
-        #    if qrkodu is None:
-         #       print("Attēlu nevar nolasīt:", filepath)
-         #       continue
-
-          #  rezultats = decode(qrkodu)
-
-          #  if not rezultats:
-           #     print("QR kods nav atrasts:", filepath)
-            #    continue
-
-            #for code in rezultats:
-             #   qrkodu_teksts = code.data.decode("utf-8")
-
-
-              #  apliecibasnr.append(qrkodu_teksts)
-      #  attelu_teksts=[]
-       # attels= Image.open(filepath)  #tiek atverts atverts  
-       # teksts_no_atteliem= pytesseract.image_to_string(filepath) #caur pytesseract.image_to_string no iepriekš atvertajiem atteliem tiek automatiski noskenets attēlā esošais teksts un saglabāts kā str
-       # attelu_teksts.append(teksts_no_atteliem)# pievieno katra attēlā esošo tekstu str vienā sarakstā
-
-
-
-        
-           
-#for root, dirs, files in os.walk(directory):
- #   for filename in files:
-   
-  #      if filename.endswith(".png"): #pārbauda vai faili ir png
-   #         qrkodi = cv2.imread(os.path.join(directory, filename))  #caur cv2 paketi tiek lasīti qr kodu faili. tiek apvienota dotā faila direktorija ar faila nosaukumu, kas atļauj precīzāk python atrast vajadzīgos failus/attēlus
-
-
-        
-    #        for code in decode(qrkodi):          #izveido ciklu kur katru lasītais qr kods tiek dekodēts ar pyzbar.pyzbar moduļa palīdzību
-     #           qrkodu_teksts = code.data.decode("utf-8")
-      #          apliecibasnr.append(qrkodu_teksts)  #sarakstā apliecibasnr tiek pieliktas iegūtās qr vērtības
 			
 print(apliecibasnr)		
 
@@ -96,22 +57,30 @@ for i in apliecibasnr:
           vards= students.vārds
           uzvards= students.uzvārds
           vards_uzvards.append([vards, uzvards])
-	
+          break
+        else:                                 #tiek veikta pārbaude lai excel failā satur noskenētos qr koda apiecības nummurus
+            print("studenta vārds un uzvārds nav atrasts")
+            vards_uzvards.append(None)
 print(vards_uzvards)		
 
 
 for saturs, faila_nosaukums in zip(visi_atteli, vards_uzvards):   #vienlaikus paņem vienu elementu no abiem sarakstiem, lai nebūtu cikls ciklā kas izveidot vairāk pdf failu nekā vajadzētu
 
+    if faila_nosaukums is None:           #netiek papildus izveidoti tukši pdf faili, ja nav izveidots faila_nosaukums
+        continue
+
+
     faila_nos1= " ".join(faila_nosaukums)                          #tagad komata vieta vards un uzvards tiek savienots ar space
+        
     
     
-    
-    attels_rgb= cv2.cvtColor(saturs, cv2.COLOR_BGR2RGB)# lai FPDF saprastu OpenCV formatu, cv2 formats tiek parveidots uz pil
-    pil_attels= Image.fromarray(attels_rgb)
-    pdf= FPDF()
+    attels_rgb= cv2.cvtColor(saturs, cv2.COLOR_BGR2RGB) #tā kā cv2 noskenē png failus BGR krāsu paletē, tad to vajag pārveidot lai krāsas nemainītos un FPDF spētu tos uztvert
+    pil_attels= Image.fromarray(attels_rgb)     #lai FPDF saprastu OpenCV formatu, cv2 formats tiek parveidots uz pil
+    pdf= FPDF()                 #tiek izveidots pdf fails 
     pdf.add_page()
     pdf.image(pil_attels, x=10, y=10, w=190, h=277, keep_aspect_ratio=True)     #parveidotais attels tiek ieliks pdf failos, bet ar a4 lapas izmeriem
-    pdf.output(faila_nos1+ ".pdf")
+    os.makedirs("Izpildītās_darba_lapas", exist_ok=True)      #izveidojas jauns directory, kur saglabāt pdf failus un ja jau eksistē šāds directory tad netiks izveidots jauns
+    pdf.output(os.path.join("Izpildītās_darba_lapas", faila_nos1 + ".pdf"))   #izveido pdf failu tieši jaunizveidotajā directory ar pareizo nosaukumu
 
 
 
