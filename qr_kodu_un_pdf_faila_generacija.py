@@ -9,7 +9,7 @@ import os
 
 pdfmetrics.registerFont(TTFont("DejaVu", "fonts/DejaVuSans.ttf")) # Reģistrējot šo fontu, var izmantot latviešu valodas burtus pdf failā
 
-class Students: # ar šo klasi ir ērtāk izmantot studentu datus (klases lauki, t.i. - vārds, uzvārds un apliec. nr.) kodā
+class Students: # ar šo klasi ir ērtāk izmantot studentu datus (klases atribūti, t.i. - vārds, uzvārds un apliec. nr.) kodā
     def __init__(self, vārds, uzvārds, apliecības_numurs):
         self.vārds = vārds
         self.uzvārds = uzvārds
@@ -28,7 +28,7 @@ def lasa_excel_failu(): # ar šo funkciju python lasa excel failu un excel faila
         if vārds is None or uzvārds is None or apliecības_numurs is None: #lai neizveidotos qr kodi ar tukšu apliec. nr. tukšas rindas tiek izlaistas. ar šo nosacījumu var mierīgi rediģēt excel failu, un kods joprojām strādās
             continue
 
-        objekts = Students(vārds, uzvārds, apliecības_numurs) # objekts - katrs atsevišķs students, kas pieder klasam Students, kuram ir savi lauki (iekavās). 
+        objekts = Students(vārds, uzvārds, apliecības_numurs) # objekts - katrs atsevišķs students, kas pieder klasam Students, kuram ir savi atribūti (iekavās). 
         studenti.append(objekts)
     return studenti
 
