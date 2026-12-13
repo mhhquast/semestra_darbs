@@ -1,12 +1,9 @@
 import cv2
-from pyzbar.pyzbar import decode
 import os
 import pandas as pd
-import numpy as np
 from fpdf import FPDF
 from qr_kodu_un_pdf_faila_generacija import lasa_excel_failu
 from PIL import Image
-from pathlib import Path
 
 
 directory = os.path.join(os.path.dirname(__file__), "noskenētas_lapas")   #Tiek definēta viena direktorija, kur meklēt noskenētās lapas
